@@ -25,6 +25,7 @@ from evalcanary.assurance.schema import load_artifact, load_contract
 from evalcanary.assurance.structural import (
     FIELD_REGISTRY,
     SCHEMA_FILENAMES,
+    bundled_schema_bytes,
     canonical_schema_bytes,
     generate_schemas,
     verify_checked_in_schemas,
@@ -103,6 +104,30 @@ class AssuranceSchemaPreflightTests(unittest.TestCase):
         for record in clone_records():
             definition = schemas["input-record"]["$defs"][record["record_type"]]
             self.assertEqual(set(record), set(definition["required"]))
+
+    def test_report_schema_accepts_unevaluated_contract_on_missing_trial(self) -> None:
+        items = [
+            item
+            for item in clone_records(relation=None)
+            if item.get("trial_id") != "case-2-candidate-0"
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifact = load_artifact(write_records(root / "input.jsonl", items))
+            path = write_json(root / "contract.json", contract(rule("corpus_equal")))
+            report = build_report(artifact, load_contract(path, artifact))
+
+        self.assertEqual(report["report_status"], "NOT_COMPARABLE")
+        self.assertEqual(report["rule_results"], [])
+        self.assertEqual(report["contract_status"], "NOT_EVALUATED")
+        self.assertEqual(build_report(artifact)["contract_status"], "NOT_CONFIGURED")
+        schema = json.loads(bundled_schema_bytes("report"))
+        statuses = schema["properties"]["contract_status"]["enum"]
+        self.assertIn(report["contract_status"], statuses)
+        self.assertNotIn("INVENTED_STATUS", statuses)
+        self.assertNotIn(
+            report["contract_status"], schema["properties"]["report_status"]["enum"]
+        )
 
     def test_schema_command_is_exact_and_unknown_selector_exits_three(self) -> None:
         stdout = io.StringIO()

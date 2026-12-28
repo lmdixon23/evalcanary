@@ -14,14 +14,14 @@ used; no historical image was edited.
 
 `replaydocket-demo-report.png` (1440 x 1100) and
 `replaydocket-demo-mobile.png` (430 x 1100) are genuine browser viewport
-captures of the same unmodified `demo` HTML report from version 0.2.0.
+captures of the same unmodified `demo` HTML report from version 0.2.1.
 They show trusted synthetic verifier replay, not data-only assurance.
 
 The capture uses CPython 3.13.9 on Windows 11, Chrome Headless Shell
-153.0.8010.52, and agent-browser 0.38.1. The reproducible report timestamp is
+151.0.7922.34, and Playwright for Python 1.62.0. The reproducible report timestamp is
 `2026-09-19T20:00:00Z` (`SOURCE_DATE_EPOCH=1789848000`); it is not a
 publication date. Canonical provenance retains tool `EvalCanary` with
-`tool_version: 0.2.0` by design.
+`tool_version: 0.2.1` by design.
 
 Generate from a fresh candidate environment and fresh destination:
 
@@ -36,10 +36,13 @@ cropping, relabeling, or image generation. Close the browser afterwards.
 
 Captured report identity on the recorded runtime:
 
-- report.json SHA-256: `d87c2e6ee5d1bd3887267c0a056c70921d6b174906aebe06be06dd1ed0995ad5`
-- report.html SHA-256: `f14b8ee23607a85ab8f9865cb956692ab77a511443bc166394c1937432bba7ed`
+- report.json SHA-256: `53ffbc1d9379d5fa4427730e569b1d0467c9e1aa251a80cf027baaeefe7ce122`
+- report.html SHA-256: `aabfcd758d020ee22d86aa6930b18e2e009da6dc3e5755e07920f207872d3f3e`
 
 - report.md SHA-256: `02824ad822aa20e976b29c91fbfb2326f1bf1492a4fb87a479a5b8a276aa5cdf`
+
+Both recaptured PNGs match the v0.2.0 viewports byte for byte. The package
+version changed in report provenance outside those views.
 
 Other runtimes can change recorded runtime provenance. Recapture and update
 this record when report bytes change. Candidate screenshots are not evidence

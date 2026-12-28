@@ -11,6 +11,7 @@ from tests.assurance_helpers import (
     contract,
     pure_numeric_records,
     rule,
+    trial,
     write_json,
     write_records,
 )
@@ -243,6 +244,96 @@ class AssuranceContractTests(unittest.TestCase):
                 )
             )
             return build_report(artifact, loaded_contract)
+
+    def test_new_status_count_lists_unique_scoped_cases_for_repeated_pairs(
+        self,
+    ) -> None:
+        items = [
+            item
+            for item in clone_records(relation=None)
+            if item["record_type"] != "trial"
+        ]
+        for case_id, order in (("case-2", 0), ("case-1", 0), ("case-1", 1)):
+            key = f"attempt-{order}"
+            items.append(
+                trial(case_id, "baseline", source_order=order, pairing_key=key)
+            )
+            items.append(
+                trial(
+                    case_id,
+                    "candidate",
+                    source_order=order,
+                    pairing_key=key,
+                    status="abstain",
+                )
+            )
+
+        for scope, scope_id, count, ids in (
+            ("all_cases", None, 3, ["case-1", "case-2"]),
+            ("critical_group", "critical-1", 2, ["case-1"]),
+        ):
+            with self.subTest(scope=scope):
+                policy = rule(
+                    "new_status_count",
+                    scope=scope,
+                    scope_id=scope_id,
+                    parameters={"status": "abstain"},
+                    severity="review",
+                    missing_evidence="review",
+                )
+                (result,) = self._report(items, contract(policy))["rule_results"]
+                self.assertEqual(result["result"], "violated")
+                self.assertEqual(result["value"]["numerator"], count)
+                self.assertEqual(result["evidence"], {"matching_case_ids": ids})
+
+    def test_new_status_count_uses_keys_and_ignores_unchanged_and_departing_statuses(
+        self,
+    ) -> None:
+        items = [
+            item
+            for item in clone_records(relation=None)
+            if item["record_type"] != "trial"
+        ]
+        # Source order crosses the keys. Only the first case enters error.
+        items.extend(
+            [
+                trial("case-1", "baseline", pairing_key="a", status="abstain"),
+                trial("case-1", "candidate", pairing_key="a", status="error"),
+                trial("case-2", "baseline", pairing_key="b", status="error"),
+                trial("case-2", "baseline", pairing_key="c", source_order=1),
+                trial("case-2", "candidate", pairing_key="c"),
+                trial(
+                    "case-2",
+                    "candidate",
+                    pairing_key="b",
+                    source_order=1,
+                    status="error",
+                ),
+            ]
+        )
+        for status, count, ids in (("error", 1, ["case-1"]), ("abstain", 0, [])):
+            with self.subTest(status=status):
+                policy = rule("new_status_count", parameters={"status": status})
+                (result,) = self._report(items, contract(policy))["rule_results"]
+                self.assertEqual(result["value"]["numerator"], count)
+                self.assertEqual(result["evidence"], {"matching_case_ids": ids})
+
+    def test_new_status_count_discards_earlier_matches_on_incomplete_pairing(
+        self,
+    ) -> None:
+        items = clone_records(relation=None)
+        for item in items:
+            if item.get("trial_id") == "case-1-candidate-0":
+                item.update(status="abstain", label=None)
+            if item.get("trial_id") == "case-2-candidate-0":
+                item["pairing_key"] = "unmatched"
+        policy = rule("new_status_count", parameters={"status": "abstain"})
+        (result,) = self._report(items, contract(policy))["rule_results"]
+        self.assertEqual(result["result"], "missing")
+        self.assertIsNone(result["value"])
+        self.assertEqual(
+            result["evidence"], {"reason": "incomplete_pairing", "case_id": "case-2"}
+        )
 
     def test_all_sixteen_locked_metrics_are_evaluated(self) -> None:
         rules = (
