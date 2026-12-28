@@ -44,10 +44,12 @@ outputs with their declared context and provenance; it does not rerun evaluators
 
 ## Five-minute local start
 
-Requires Python 3.11 or later. The runtime has no third-party dependencies.
+Use Python 3.11 through 3.14. The runtime has no third-party dependencies.
 These commands use the current source checkout. ReplayDocket is the successor
 public name beginning with v0.2; v0.1.0/v0.1.1 were released as EvalCanary.
-This checkout contains ReplayDocket 0.2.0.
+This checkout contains ReplayDocket 0.2.1. If you cache the v1 report schema
+or use `new_status_count`, see the [upgrade steps](docs/MIGRATION.md#upgrading-from-020)
+and [patch notes](docs/RELEASE-0.2.1.md).
 Run the following commands from the repository root.
 
 ```console
@@ -67,7 +69,7 @@ py -m venv .venv
 
 Open `evalcanary-demo/report/report.html`.
 
-![Desktop report from ReplayDocket 0.2.0](docs/assets/replaydocket-demo-report.png)
+![Desktop report from ReplayDocket 0.2.1](docs/assets/replaydocket-demo-report.png)
 
 [Mobile capture](docs/assets/replaydocket-demo-mobile.png) /
 [Capture provenance](docs/assets/README.md). Both show the synthetic trusted-verifier
@@ -76,8 +78,9 @@ demo, not the data-only assurance report.
 
 ## Try the bundled offline assurance example
 
-From the repository root, using the environment's `replaydocket` command
-(`.venv/bin/replaydocket` or `.\.venv\Scripts\replaydocket.cmd`):
+From the repository root, activate the environment first with
+`. .venv/bin/activate` or `.\.venv\Scripts\Activate.ps1` in PowerShell.
+You can also use the full launcher path from the demo above.
 
 ```console
 replaydocket migrate --preflight --input src/evalcanary/examples/assurance/numeric.jsonl
@@ -248,7 +251,7 @@ exit 4 for required review; see its reference.
 
 ## Public boundary
 
-ReplayDocket 0.2.0 supports trusted deterministic Python verifier replay and
+ReplayDocket 0.2.1 supports trusted deterministic Python verifier replay and
 offline analysis of frozen categorical and numeric judgments. It does not provide:
 
 - an untrusted-code sandbox;

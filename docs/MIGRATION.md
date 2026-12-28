@@ -2,7 +2,7 @@
 
 ReplayDocket is the public name beginning with v0.2; earlier v0.1.0/v0.1.1
 releases were published as EvalCanary. The descriptor is **Local evidence for
-evaluator migrations**. The current ReplayDocket release is 0.2.0.
+evaluator migrations**. This guide covers the 0.2.1 patch.
 
 ## Stable interfaces
 
@@ -64,6 +64,44 @@ it is installed by replaydocket.
 For offline source use, scripts/bootstrap_local.py creates both launchers and
 a source-path link without contacting a package index. It is a development
 bootstrap, not distribution installation.
+
+## Upgrading from 0.2.0
+
+With the verified wheel in your current directory and the intended environment
+active, run the following commands. For a fresh install, the same commands work.
+If the historical `evalcanary` distribution is installed, uninstall it first
+as described above.
+
+```console
+python -m pip install --no-deps --upgrade ./replaydocket-0.2.1-py3-none-any.whl
+python -m pip check
+replaydocket --version
+evalcanary --version
+python -m evalcanary --version
+replaydocket schema report
+```
+
+All three version checks should print `ReplayDocket 0.2.1`. If you cache schemas
+by URN, replace the cached **report** schema even though its URN is unchanged.
+Verify that `properties.contract_status.enum` includes `NOT_EVALUATED`.
+For an exact copy on any supported platform, run this once in a fresh directory.
+
+```console
+python -c "from evalcanary.assurance.structural import bundled_schema_bytes; open('report-v1.json','xb').write(bundled_schema_bytes('report'))"
+```
+
+The bundled file's SHA-256 is
+`6f11bc5c4c9353bee108af9d17754ce96e0fa5b8aa83e893cdbc12995ff5358c`.
+Shell redirection can change encoding or line endings. The input, contract,
+and review-queue schemas are unchanged.
+
+Keep historical reports with their original queues. Revalidate a rejected
+`NOT_EVALUATED` report as it stands. For an old `new_status_count` result
+with a positive count and an empty list, rerun the frozen input and contract
+in a new directory to recover the case IDs. Record the package version alongside
+the packet. The stable engine identifier alone cannot distinguish these builds.
+Use the entire new packet together because its report ID, report digest,
+queue binding, and queue item IDs can change.
 
 ## Workflow boundary
 

@@ -683,10 +683,12 @@ def _metric_outcome(
                 )
             for pair_before, pair_after in pairs:
                 if metric == "new_status_count":
-                    count += int(
+                    if (
                         pair_after["status"] == params["status"]
                         and pair_before["status"] != params["status"]
-                    )
+                    ):
+                        count += 1
+                        matching_cases.add(case_id)
                 elif metric in {
                     "determinate_label_transition_count",
                     "critical_regression_count",

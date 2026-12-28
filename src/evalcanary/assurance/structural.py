@@ -894,6 +894,7 @@ def _report_schema() -> dict[str, Any]:
                     "enum": [
                         "HARD_FAILURE",
                         "NOT_CONFIGURED",
+                        "NOT_EVALUATED",
                         "PASS",
                         "REVIEW_REQUIRED",
                     ]

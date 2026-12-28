@@ -3,6 +3,15 @@
 All notable changes are documented here. The project follows semantic
 versioning after the v0.x experimental series.
 
+## 0.2.1 - Unreleased
+
+### Fixed
+
+- The v1 assurance report schema now accepts `NOT_EVALUATED` when the engine
+  cannot evaluate a configured contract. Refresh cached report schemas.
+- `new_status_count` now lists the distinct cases that contributed to its
+  paired trial count. Counts and policy outcomes are unchanged.
+
 ## 0.2.0 - 2026-09-23
 
 ### Added

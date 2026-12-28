@@ -1,4 +1,4 @@
-# Evaluator-assurance reference (0.2.0)
+# Evaluator-assurance reference (0.2.1)
 
 The `replaydocket migrate` command analyzes two sets of already-produced
 judgments over one frozen corpus. It is data-only: the command does not import,
@@ -95,6 +95,12 @@ context comparability, contract evaluation, and whole-artifact resource facts.
 The schemas neither replace the runtime validators nor use network resolution.
 A shared registry generates their canonical bytes, and release checks fail on
 checked-in byte drift.
+
+A report with no contract has `contract_status=NOT_CONFIGURED`. When a
+contract is supplied but the evidence is non-comparable, the engine reports
+`NOT_EVALUATED` and returns no rule results. Consumers that cached the earlier
+v1 report schema should refresh it with `replaydocket schema report` from
+the corrected build. The schema identifier is unchanged.
 
 ## Inert scaffold and producer
 
@@ -335,6 +341,12 @@ missing when pairing is incomplete. Optional-feature mismatches return
 `not_applicable`; unknown scopes, parameters, labels, operators, and threshold
 domains are invalid configuration. Exact rational comparisons avoid binary
 floating point.
+
+`new_status_count` counts paired trials where the candidate enters the
+requested status from a different baseline status. Its evidence lists the
+sorted, distinct case IDs in `matching_case_ids`. Two matching pairs in one
+case contribute two to the count and one ID. Incomplete pairing in the
+selected scope makes the result missing, with no partial count or ID list.
 
 ## Privacy, links, and output safety
 

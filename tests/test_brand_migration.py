@@ -73,12 +73,19 @@ class BrandMigrationTests(unittest.TestCase):
             Path("evalcanary-report"),
         )
 
-    def test_versioned_schema_bytes_and_extension_keys_are_unchanged(self) -> None:
+    def test_versioned_schemas_match_migration_lock_with_report_status_fix(self) -> None:
         for filename, expected in LOCK["schema_sha256"].items():
             data = (ROOT / "src/evalcanary/assurance/schemas" / filename).read_bytes()
             with self.subTest(schema=filename):
-                self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
                 schema = json.loads(data)
+                migration_bytes = data
+                if filename == "evaluator-assurance-report-v1.schema.json":
+                    # Preserve the original digest and require exactly one v1 addition.
+                    self.assertEqual(data, canonical_json_bytes(schema) + b"\n")
+                    statuses = schema["properties"]["contract_status"]["enum"]
+                    self.assertEqual(statuses.pop(2), "NOT_EVALUATED")
+                    migration_bytes = canonical_json_bytes(schema) + b"\n"
+                self.assertEqual(hashlib.sha256(migration_bytes).hexdigest(), expected)
                 self.assertTrue(schema["$id"].startswith("urn:evalcanary:schema:"))
                 self.assertIn("x-evalcanary-validation-layers", schema)
 
